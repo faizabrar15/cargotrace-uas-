@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'In-App Notifications')
+@section('title', 'Pusat Pemberitahuan')
 
 @section('content')
 <div class="max-w-3xl mx-auto space-y-6">
 
     <div class="flex items-center justify-between">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Notifications Center</h1>
-            <p class="text-xs text-slate-500 mt-1">Real-time alerts, exceptions, and shipment milestones (Slide 10)</p>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Pusat Pemberitahuan</h1>
+            <p class="text-xs text-slate-500 mt-1">Peringatan waktu nyata, kendala, dan perkembangan status kargo</p>
         </div>
     </div>
 
@@ -30,7 +30,7 @@
                     @if($notif->shipment_id)
                         <div class="mt-2">
                             <a href="{{ route('shipments.show', $notif->shipment_id) }}" class="text-blue-600 font-semibold hover:underline">
-                                Track Shipment &rarr;
+                                Lacak Kargo Ini &rarr;
                             </a>
                         </div>
                     @endif
@@ -39,7 +39,7 @@
         @empty
             <div class="p-10 text-center text-slate-400 text-xs">
                 <i data-feather="bell-off" class="w-8 h-8 mx-auto mb-2 text-slate-300"></i>
-                No notifications to display.
+                Tidak ada pemberitahuan baru.
             </div>
         @endforelse
     </div>
