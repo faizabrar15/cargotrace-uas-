@@ -1,0 +1,296 @@
+{
+	"info": {
+		"_postman_id": "cargotrace-uas-rest-api",
+		"name": "CargoTrace Global Tracking REST API Collection",
+		"description": "Postman Collection for CargoTrace Global Shipment Visibility & Tracking Platform (Web Programming 2 UAS)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Register User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Logistics Buyer\",\n  \"email\": \"buyer.api@example.com\",\n  \"password\": \"password\",\n  \"password_confirmation\": \"password\",\n  \"role\": \"customer\",\n  \"company\": \"Pacific Traders Co\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/register",
+							"host": ["{{base_url}}"],
+							"path": ["api", "register"]
+						}
+					}
+				},
+				{
+					"name": "Login (Get Sanctum Token)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.access_token) {",
+									"    pm.environment.set(\"bearer_token\", jsonData.access_token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"operator@cargotrace.com\",\n  \"password\": \"password\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "login"]
+						}
+					}
+				},
+				{
+					"name": "Get Authenticated User",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{bearer_token}}"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/user",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user"]
+						}
+					}
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{bearer_token}}"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/logout",
+							"host": ["{{base_url}}"],
+							"path": ["api", "logout"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Shipments",
+			"item": [
+				{
+					"name": "List Shipments (with pagination & filter)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{bearer_token}}"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/shipments?status=IN_TRANSIT&per_page=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments"],
+							"query": [
+								{"key": "status", "value": "IN_TRANSIT"},
+								{"key": "per_page", "value": "10"}
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Shipment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{bearer_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customer_id\": 3,\n  \"carrier_id\": 1,\n  \"origin_id\": 1,\n  \"destination_id\": 4,\n  \"cargo_type\": \"Industrial Robotics\",\n  \"weight_kg\": 8500,\n  \"volume_cbm\": 24.5,\n  \"expected_departure\": \"2026-12-05 10:00:00\",\n  \"expected_arrival\": \"2026-12-18 18:00:00\",\n  \"notes\": \"Handle with care - high precision equipment\",\n  \"items\": [\n    {\n      \"item_name\": \"Robot Arm Unit A\",\n      \"weight_kg\": 4250,\n      \"quantity\": 2,\n      \"declared_value\": 120000\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/shipments",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments"]
+						}
+					}
+				},
+				{
+					"name": "Get Shipment Details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{bearer_token}}"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/shipments/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments", "1"]
+						}
+					}
+				},
+				{
+					"name": "Update Shipment Status (Lifecycle Rule)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{bearer_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"OUT_FOR_DELIVERY\",\n  \"notes\": \"Out for delivery via local haulage\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/shipments/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments", "1"]
+						}
+					}
+				},
+				{
+					"name": "Get Shipment Tracking Timeline",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{bearer_token}}"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/shipments/1/tracking",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments", "1", "tracking"]
+						}
+					}
+				},
+				{
+					"name": "Add Tracking Event & Update ETA",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{bearer_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"event_type\": \"IN_TRANSIT\",\n  \"event_time\": \"2026-12-01 14:00:00\",\n  \"location_id\": 2,\n  \"description\": \"Vessel arrived at transshipment port\",\n  \"new_estimated_arrival\": \"2026-12-19 12:00:00\",\n  \"delay_reason\": \"Port berth congestion delay\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/shipments/1/tracking",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments", "1", "tracking"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Exceptions & Resources",
+			"item": [
+				{
+					"name": "Get Carriers",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{bearer_token}}"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/carriers",
+							"host": ["{{base_url}}"],
+							"path": ["api", "carriers"]
+						}
+					}
+				},
+				{
+					"name": "Get Locations",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{bearer_token}}"}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/locations",
+							"host": ["{{base_url}}"],
+							"path": ["api", "locations"]
+						}
+					}
+				},
+				{
+					"name": "Raise Shipment Exception",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{bearer_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"type\": \"CUSTOMS_HOLD\",\n  \"severity\": \"HIGH\",\n  \"description\": \"Import tax documentation pending stamp\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/shipments/1/exceptions",
+							"host": ["{{base_url}}"],
+							"path": ["api", "shipments", "1", "exceptions"]
+						}
+					}
+				},
+				{
+					"name": "Resolve Exception",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{bearer_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"RESOLVED\",\n  \"resolution_notes\": \"Tax clearance certificate presented and accepted.\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/exceptions/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "exceptions", "1"]
+						}
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://127.0.0.1:8000"
+		},
+		{
+			"key": "bearer_token",
+			"value": ""
+		}
+	]
+}
